@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Resume Builder — Live Template</title>
+  <style>
+    :root{--accent:#0b6cf6;--bg:#f6f8fb;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#111}
+    .app{max-width:1200px;margin:28px auto;padding:18px;display:grid;grid-template-columns:1fr 480px;gap:20px}
+    header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px}
+    button, .btn{background:var(--accent);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .panel{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(12,20,40,0.06)}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type=text], input[type=email], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:#fff}
+    textarea{min-height:80px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+    .small{width:80px}
+    .list{display:flex;flex-direction:column;gap:8px}
+    .item{display:flex;gap:8px;align-items:flex-start}
+    .item textarea{flex:1}
+    .preview{padding:20px;background:linear-gradient(180deg,#fff,#fbfdff);border-radius:12px;height:calc(100vh - 120px);overflow:auto;border:1px solid #e7eefc}
+    /* resume styles inside preview */
+    .resume{width:100%;max-width:420px;margin:0 auto;color:#0b1220}
+    .header{display:flex;gap:14px;align-items:center}
+    .avatar{width:88px;height:88px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#e9f0ff,#ffffff);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+    .name{font-size:22px;font-weight:700}
+    .title{color:var(--muted);font-size:14px}
+    .meta{margin-top:6px;font-size:13px;color:var(--muted)}
+    .section{margin-top:18px}
+    .section h3{font-size:14px;margin:0 0 8px 0;color:var(--accent)}
+    .job{margin-bottom:10px}
+    .job b{display:block}
+    .skills{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:6px 8px;border-radius:8px;background:#f1f7ff;font-size:13px}
+    .muted{color:var(--muted)}
+    .small-link{font-size:13px;color:var(--accent);cursor:pointer;text-decoration:underline;background:none;border:0}
+    /* responsive */
+    @media (max-width:980px){.app{grid-template-columns:1fr;max-width:680px;padding:12px}.preview{height:420px}}
+    /* print-friendly */
+    @media print{
+      body{background:transparent}
+      .app>*:not(.preview){display:none}
+      .preview{border:0;box-shadow:none;height:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Resume Builder — Live</h1>
+      <div class="controls">
+        <button id="downloadPdf">Export PDF</button>
+        <button id="downloadHtml">Download HTML</button>
+        <button id="saveJson" class="btn">Save JSON</button>
+      </div>
+    </header>
+
+    <div class="panel" id="editor">
+      <form id="resumeForm">
+        <div>
+          <label>Full name</label>
+          <input type="text" id="name" placeholder="Jane Doe" value="">
+        </div>
+        <div>
+          <label>Professional title</label>
+          <input type="text" id="title" placeholder="Frontend Engineer — React.js" value="">
+        </div>
+        <div class="row">
+          <div>
+            <label>Email</label>
+            <input type="email" id="email" placeholder="jane@example.com">
+          </div>
+          <div>
+            <label>Phone</label>
+            <input type="text" id="phone" placeholder="+91 98765 43210">
+          </div>
+        </div>
+        <div>
+          <label>Summary / Objective</label>
+          <textarea id="summary" placeholder="Short professional summary..."></textarea>
+        </div>
+
+        <div class="section">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0">Experience</h4>
+            <button type="button" id="addExp" class="small-link">+ add</button>
+          </div>
+          <div id="expList" class="list">
+            <!-- experience items injected here -->
+          </div>
+        </div>
+
+        <div class="section">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4 style="margin:0">Education</h4>
+            <button type="button" id="addEdu" class="small-link">+ add</button>
+          </div>
+          <div id="eduList" class="list"></div>
+        </div>
+
+        <div class="section">
+          <label>Skills (comma separated)</label>
+          <input type="text" id="skills" placeholder="HTML, CSS, JavaScript, React">
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="margin:0">Theme color</label>
+          <input type="color" id="theme" value="#0b6cf6">
+          <label style="margin:0">Profile picture</label>
+          <input type="file" id="avatarInput" accept="image/*">
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+          <button type="button" id="resetForm" class="small-link">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel preview" id="preview">
+      <div id="resumePreview" class="resume">
+        <div class="header">
+          <div class="avatar" id="avatar">A</div>
+          <div>
+            <div class="name" id="pName">Your Name</div>
+            <div class="title" id="pTitle">Professional Title</div>
+            <div class="meta" id="pMeta">Email · Phone · Location</div>
+          </div>
+        </div>
+
+        <div class="section" id="secSummary">
+          <h3>Summary</h3>
+          <div id="pSummary" class="muted">Short summary about yourself.</div>
+        </div>
+
+        <div class="section" id="secExp">
+          <h3>Experience</h3>
+          <div id="pExp"></div>
+        </div>
+
+        <div class="section" id="secEdu">
+          <h3>Education</h3>
+          <div id="pEdu"></div>
+        </div>
+
+        <div class="section" id="secSkills">
+          <h3>Skills</h3>
+          <div id="pSkills" class="skills"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Simple state
+    const state = {
+      name:'', title:'', email:'', phone:'', summary:'', skills:[], theme:'#0b6cf6', avatarData:'', experience:[], education:[]
+    }
+
+    // Helpers
+    const $ = sel => document.querySelector(sel)
+    const el = (t,attrs={})=>{const e=document.createElement(t);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
+
+    // Initial UI refs
+    const nameIn = $('#name'), titleIn = $('#title'), emailIn = $('#email'), phoneIn = $('#phone'), summaryIn = $('#summary'), skillsIn = $('#skills'), themeIn = $('#theme'), avatarInput = $('#avatarInput')
+    const pName = $('#pName'), pTitle = $('#pTitle'), pMeta = $('#pMeta'), pSummary = $('#pSummary'), pSkills = $('#pSkills'), avatar = $('#avatar')
+    const pExp = $('#pExp'), pEdu = $('#pEdu'), expList = $('#expList'), eduList = $('#eduList')
+
+    // Wire inputs to state -> preview
+    function updateFromInputs(){
+      state.name = nameIn.value.trim(); state.title = titleIn.value.trim(); state.email = emailIn.value.trim(); state.phone = phoneIn.value.trim(); state.summary = summaryIn.value.trim();
+      state.skills = skillsIn.value.split(',').map(s=>s.trim()).filter(Boolean); state.theme = themeIn.value
+      renderPreview()
+    }
+
+    // Render preview
+    function renderPreview(){
+      document.documentElement.style.setProperty('--accent', state.theme)
+      pName.textContent = state.name || 'Your Name'
+      pTitle.textContent = state.title || 'Professional Title'
+      const metaParts = []
+      if(state.email) metaParts.push(state.email)
+      if(state.phone) metaParts.push(state.phone)
+      pMeta.textContent = metaParts.join(' · ') || 'Email · Phone'
+      pSummary.textContent = state.summary || 'Short summary about yourself.'
+
+      // Avatar
+      if(state.avatarData){avatar.innerHTML = '';
+        const i = new Image(); i.src = state.avatarData; i.style.width='100%'; i.style.height='100%'; i.style.objectFit='cover'; avatar.appendChild(i)
+      } else {
+        avatar.innerHTML = (state.name? state.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase() : 'A')
+      }
+
+      // Skills
+      pSkills.innerHTML=''
+      state.skills.forEach(s=>{const c=el('div');c.className='chip';c.textContent=s;pSkills.appendChild(c)})
+
+      // Experience
+      pExp.innerHTML=''
+      state.experience.forEach(exp=>{
+        const d = el('div'); d.className='job'
+        d.innerHTML = `<b>${escapeHtml(exp.role)} — <span class='muted'>${escapeHtml(exp.company)}</span></b><div class='muted'>${escapeHtml(exp.period)}</div><div>${escapeHtml(exp.details)}</div>`
+        pExp.appendChild(d)
+      })
+
+      // Education
+      pEdu.innerHTML=''
+      state.education.forEach(edu=>{
+        const d = el('div'); d.className='job'
+        d.innerHTML = `<b>${escapeHtml(edu.degree)} — <span class='muted'>${escapeHtml(edu.institute)}</span></b><div class='muted'>${escapeHtml(edu.period)}</div>`
+        pEdu.appendChild(d)
+      })
+    }
+
+    function escapeHtml(s){return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+    // Add / remove repeatable items
+    function createExpItem(data={role:'',company:'',period:'',details:''}, idx){
+      const wrapper = el('div'); wrapper.className='item'
+      const left = el('div'); left.style.flex='1'
+      const role = el('input'); role.type='text'; role.placeholder='Role (e.g. Software Engineer)'; role.value=data.role
+      const company = el('input'); company.type='text'; company.placeholder='Company'; company.value=data.company
+      const period = el('input'); period.type='text'; period.placeholder='Period (e.g. 2022 - Present)'; period.value=data.period
+      const details = el('textarea'); details.placeholder='Brief details / achievements'; details.value=data.details
+      const right = el('div'); right.style.width='60px'; right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='6px'
+      const up = el('button'); up.type='button'; up.textContent='▲'; up.title='Move up'
+      const down = el('button'); down.type='button'; down.textContent='▼'; down.title='Move down'
+      const del = el('button'); del.type='button'; del.textContent='Remove'; del.style.background='transparent'; del.style.color='var(--muted)'
+      right.appendChild(up); right.appendChild(down); right.appendChild(del)
+      left.appendChild(role); left.appendChild(company); left.appendChild(period); left.appendChild(details)
+      wrapper.appendChild(left); wrapper.appendChild(right)
+
+      // events
+      ;[role,company,period,details].forEach(i=>i.addEventListener('input',()=>{
+        state.experience = Array.from(expList.querySelectorAll('.item')).map(it=>{
+          const inputs = it.querySelectorAll('input,textarea'); return {role:inputs[0].value, company:inputs[1].value, period:inputs[2].value, details:inputs[3].value}
+        })
+        renderPreview()
+      }))
+      del.addEventListener('click',()=>{wrapper.remove(); state.experience = state.experience.filter((_,i)=>i!==idx); reindexList(expList); renderPreview()})
+      up.addEventListener('click', ()=>{const node = wrapper.previousElementSibling; if(node) expList.insertBefore(wrapper, node); syncStateFromList(expList,'experience'); renderPreview()})
+      down.addEventListener('click', ()=>{const node = wrapper.nextElementSibling; if(node) expList.insertBefore(node, wrapper); syncStateFromList(expList,'experience'); renderPreview()})
+      return wrapper
+    }
+
+    function createEduItem(data={degree:'',institute:'',period:''}, idx){
+      const wrapper = el('div'); wrapper.className='item'
+      const left = el('div'); left.style.flex='1'
+      const degree = el('input'); degree.type='text'; degree.placeholder='Degree (e.g. B.Tech CSE)'; degree.value=data.degree
+      const inst = el('input'); inst.type='text'; inst.placeholder='Institute'; inst.value=data.institute
+      const period = el('input'); period.type='text'; period.placeholder='Period (e.g. 2018 - 2022)'; period.value=data.period
+      const right = el('div'); right.style.width='60px'; right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='6px'
+      const up = el('button'); up.type='button'; up.textContent='▲'; up.title='Move up'
+      const down = el('button'); down.type='button'; down.textContent='▼'; down.title='Move down'
+      const del = el('button'); del.type='button'; del.textContent='Remove'; del.style.background='transparent'; del.style.color='var(--muted)'
+      right.appendChild(up); right.appendChild(down); right.appendChild(del)
+      left.appendChild(degree); left.appendChild(inst); left.appendChild(period)
+      wrapper.appendChild(left); wrapper.appendChild(right)
+
+      ;[degree,inst,period].forEach(i=>i.addEventListener('input',()=>{state.education = Array.from(eduList.querySelectorAll('.item')).map(it=>{const inputs=it.querySelectorAll('input');return {degree:inputs[0].value,institute:inputs[1].value,period:inputs[2].value}});renderPreview()}))
+      del.addEventListener('click',()=>{wrapper.remove(); state.education = state.education.filter((_,i)=>i!==idx); reindexList(eduList); renderPreview()})
+      up.addEventListener('click', ()=>{const node = wrapper.previousElementSibling; if(node) eduList.insertBefore(wrapper, node); syncStateFromList(eduList,'education'); renderPreview()})
+      down.addEventListener('click', ()=>{const node = wrapper.nextElementSibling; if(node) eduList.insertBefore(node, wrapper); syncStateFromList(eduList,'education'); renderPreview()})
+      return wrapper
+    }
+
+    function reindexList(list){ /* no-op for now */ }
+    function syncStateFromList(list,key){ if(key==='experience'){ state.experience = Array.from(list.querySelectorAll('.item')).map(it=>{const inputs=it.querySelectorAll('input,textarea');return {role:inputs[0].value,company:inputs[1].value,period:inputs[2].value,details:inputs[3] ? inputs[3].value : ''}}) } else { state.education = Array.from(list.querySelectorAll('.item')).map(it=>{const inputs=it.querySelectorAll('input');return {degree:inputs[0].value,institute:inputs[1].value,period:inputs[2].value}}) } }
+
+    // Add initial example items
+    function addExperience(data){ const idx = state.experience.length; const node = createExpItem(data, idx); expList.appendChild(node); state.experience.push(data); }
+    function addEducation(data){ const idx = state.education.length; const node = createEduItem(data, idx); eduList.appendChild(node); state.education.push(data); }
+
+    // Wire UI buttons
+    $('#addExp').addEventListener('click', ()=>{addExperience({role:'',company:'',period:'',details:''}); renderPreview()})
+    $('#addEdu').addEventListener('click', ()=>{addEducation({degree:'',institute:'',period:''}); renderPreview()})
+    $('#resetForm').addEventListener('click', ()=>{if(confirm('Reset the form to empty?')){location.reload()}})
+
+    // Input listeners
+    ;[nameIn,titleIn,emailIn,phoneIn,summaryIn,skillsIn,themeIn].forEach(i=>i.addEventListener('input', updateFromInputs))
+
+    // Avatar upload
+    avatarInput.addEventListener('change', (e)=>{
+      const f = e.target.files && e.target.files[0]; if(!f) return; const reader = new FileReader(); reader.onload = ()=>{ state.avatarData = reader.result; renderPreview(); }; reader.readAsDataURL(f);
+    })
+
+    // Export PDF (uses print dialog) — works well for simple resumes
+    $('#downloadPdf').addEventListener('click', ()=>{
+      // open new window with only resumePreview content for clean print
+      const node = document.getElementById('resumePreview').cloneNode(true);
+      const w = window.open('','_blank','width=800,height=1000');
+      const styles = ` <style>body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:20px;color:#111} .avatar{width:88px;height:88px;border-radius:12px;overflow:hidden} .chip{padding:6px 8px;border-radius:8px;background:#f1f7ff;margin-right:6px}</style>`
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Resume</title>'+styles+'</head><body>');
+      w.document.body.appendChild(node);
+      w.document.write('</body></html>');
+      setTimeout(()=>{w.print();},400);
+    })
+
+    // Download HTML
+    $('#downloadHtml').addEventListener('click', ()=>{
+      const html = `<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content=width=device-width,initial-scale=1><title>${escapeHtml(state.name||'Resume')}</title><style>body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:20px;color:#111}.avatar{width:88px;height:88px;border-radius:12px;overflow:hidden}.chip{padding:6px 8px;border-radius:8px;background:#f1f7ff;margin-right:6px}</style></head><body>` + document.getElementById('resumePreview').outerHTML + '</body></html>'
+      const blob = new Blob([html],{type:'text/html'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=(state.name||'resume')+'.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    })
+
+    // Save JSON
+    $('#saveJson').addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2); const blob = new Blob([data],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=(state.name||'resume')+'.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    })
+
+    // Load some example content for convenience
+    addExperience({role:'Frontend Developer',company:'Acme Corp',period:'2022 - Present',details:'Built responsive UIs and improved performance by 30%.'})
+    addExperience({role:'Intern',company:'Startup X',period:'2021 - 2022',details:'Worked on product features and unit tests.'})
+    addEducation({degree:'B.Tech Computer Science',institute:'SR University',period:'2019 - 2023'})
+    skillsIn.value = 'HTML, CSS, JavaScript, React, Git'
+    nameIn.value = 'Your Name'
+    titleIn.value = 'Frontend Engineer'
+    emailIn.value = 'you@example.com'
+    phoneIn.value = '+91 90000 00000'
+    summaryIn.value = 'A motivated developer with experience building user-focused web applications.'
+    updateFromInputs()
+
+  </script>
+</body>
+</html>
